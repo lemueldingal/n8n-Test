@@ -1,0 +1,463 @@
+{
+  "name": "Akili Trial - Lender Matching",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "9c8919c9-a266-4775-9845-f739f184546f",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        432,
+        80
+      ],
+      "id": "ccaf6b33-d0a7-4b74-a489-ad319e697d0b",
+      "name": "Webhook",
+      "webhookId": "9c8919c9-a266-4775-9845-f739f184546f"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1enR3Htdh6cPrOMID4p89IMcRud_swtutxLmWksHiEiY",
+          "mode": "list",
+          "cachedResultName": "Akili Trial — Results (Dingal)",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1enR3Htdh6cPrOMID4p89IMcRud_swtutxLmWksHiEiY/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Lenders",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1enR3Htdh6cPrOMID4p89IMcRud_swtutxLmWksHiEiY/edit#gid=0"
+        },
+        "options": {
+          "dataLocationOnSheet": {
+            "values": {
+              "rangeDefinition": "detectAutomatically"
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        880,
+        80
+      ],
+      "id": "43c1377b-6d64-478f-9c0c-d8f56d9a6314",
+      "name": "Get LENDERS data",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "n1lVKzqk0V4JhvLo",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1enR3Htdh6cPrOMID4p89IMcRud_swtutxLmWksHiEiY",
+          "mode": "list",
+          "cachedResultName": "Akili Trial — Results (Dingal)",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1enR3Htdh6cPrOMID4p89IMcRud_swtutxLmWksHiEiY/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 861532342,
+          "mode": "list",
+          "cachedResultName": "Results",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1enR3Htdh6cPrOMID4p89IMcRud_swtutxLmWksHiEiY/edit#gid=861532342"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Timestamp": "={{ $now }}",
+            "Business Name": "={{ $json.Business_Name }}",
+            "Matching Lenders": "={{ $json.Lender_Names }}",
+            "Leverage": "={{ $json.Leverage }}",
+            "DSCR": "={{ $json.DSCR }}",
+            "EBITDA Margin": "={{ $json.EBITDA_Margin }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Timestamp",
+              "displayName": "Timestamp",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Business Name",
+              "displayName": "Business Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "EBITDA Margin",
+              "displayName": "EBITDA Margin",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "DSCR",
+              "displayName": "DSCR",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Leverage",
+              "displayName": "Leverage",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Matching Lenders",
+              "displayName": "Matching Lenders",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1920,
+        64
+      ],
+      "id": "c635c1e8-e052-4592-af96-b4a71be8d149",
+      "name": "Append row in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "n1lVKzqk0V4JhvLo",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "const item = $input.item;\nconst body = item.json.body ?? {};\n\nconst toNum = (v) => {\n  if (v === null || v === undefined) return null;\n  const n = Number(String(v).replace(/[, ]+/g, ''));\n  return Number.isFinite(n) ? n : null;\n};\n\n// Safe division: returns null if any invalid or denominator ~ 0\nconst safeDivide = (num, den) => {\n  if (num === null || den === null) return null;\n  if (!Number.isFinite(num) || !Number.isFinite(den)) return null;\n  if (den === 0 || Math.abs(den) < Number.EPSILON) return null;\n  return num / den;\n};\n\n// Convert fields to numbers\nconst revenue     = toNum(body.revenue);\nconst ebitda      = toNum(body.ebitda);\nconst debt        = toNum(body.debt);\nconst debtPayment = toNum(body.debtPayment);\n\n// Calculate ratios with guards\nconst EBITDA_Margin = safeDivide(ebitda, revenue);\nconst DSCR          = safeDivide(ebitda, debtPayment);\nconst Leverage      = safeDivide(debt, ebitda);\n\n// Return new JSON with only the metrics\nreturn {\n  json: {\n    EBITDA_Margin,\n    DSCR,\n    Leverage,\n  }\n};\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        672,
+        80
+      ],
+      "id": "1b48eeb7-5882-436d-8cc1-8ecddfa2bb64",
+      "name": "Calculate metrics"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "39962998-0467-4bdb-9bde-79cd1f7605c6",
+              "leftValue": "={{ $('Calculate metrics').item.json.DSCR }}",
+              "rightValue": "={{ $json['DSCR Min'] }}",
+              "operator": {
+                "type": "number",
+                "operation": "gte"
+              }
+            },
+            {
+              "id": "44010deb-a9fb-4890-88ef-9eb6d2393777",
+              "leftValue": "={{ $('Calculate metrics').item.json.Leverage }}",
+              "rightValue": "={{ $json['Leverage Max'] }}",
+              "operator": {
+                "type": "number",
+                "operation": "lte"
+              }
+            },
+            {
+              "id": "aa2a0a10-cf9b-4acc-8241-e0125f2b41be",
+              "leftValue": "={{ $('Calculate metrics').item.json.EBITDA_Margin }}",
+              "rightValue": "={{ $json['EBITDA Margin Min'] }}",
+              "operator": {
+                "type": "number",
+                "operation": "gte"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2.2,
+      "position": [
+        1088,
+        80
+      ],
+      "id": "db7f1654-df81-4168-bcaa-4142c91d5e1a",
+      "name": "Filter",
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "jsCode": "const rows = $input.all();  // uses the connected input\n\nconst names = rows\n  .map(i => i.json?.['Lender Name'])\n  .filter(n => n && String(n).trim() !== '')\n  .join(', ');\n\n// Default to \"None\" if there are no rows (or all blanks)\nconst Lender_Names = names || 'None';\n\n// Return ONE item (not an array)\nreturn { json: {\n  Business_Name: $('Webhook').first().json.body.businessName,\n  EBITDA_Margin: $('Calculate metrics').first().json.EBITDA_Margin,\n  DSCR: $('Calculate metrics').first().json.DSCR,\n  Leverage: $('Calculate metrics').first().json.Leverage,\n  Lender_Names\n} };"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1584,
+        64
+      ],
+      "id": "5b296c58-b5b5-4d49-83f3-2d942becdebb",
+      "name": "Lists valid lenders",
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "sendTo": "nntttrial@gmail.com",
+        "subject": "=Lender Matches — {{ $json.Business_Name }}",
+        "emailType": "text",
+        "message": "=Business: {{ $json.Business_Name || $json.businessName || '—' }}\nEBITDA Margin: {{\n  (() => {\n    const v = $json.EBITDA_Margin;\n    if (v == null || v === '') return '—';\n    const n = Number(String(v).replace(/[, ]+/g,''));\n    return Number.isFinite(n) ? n.toFixed(2) : '—';\n  })()\n}}\nDSCR: {{\n  (() => {\n    const v = $json.DSCR;\n    if (v == null || v === '') return '—';\n    const n = Number(String(v).replace(/[, ]+/g,''));\n    return Number.isFinite(n) ? n.toFixed(2) : '—';\n  })()\n}}\nLeverage: {{\n  (() => {\n    const v = $json.Leverage;\n    if (v == null || v === '') return '—';\n    const n = Number(String(v).replace(/[, ]+/g,''));\n    return Number.isFinite(n) ? n.toFixed(2) : '—';\n  })()\n}}\nMatching Lenders: {{ $json.Lender_Names || $json.lenderNames || 'None' }}\n",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        1920,
+        256
+      ],
+      "id": "6786ddb5-541b-423d-b876-ccaef049dc9b",
+      "name": "Send a message",
+      "webhookId": "28f4b129-efa0-43e4-b344-03fd1de7f12a",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "IL6VUS4UkYcRLahu",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "891fa6b7-6acf-4122-9b06-2ad8c54e915c",
+              "leftValue": "={{ $items(\"Filter\")[0].json.row_number }}",
+              "rightValue": 0,
+              "operator": {
+                "type": "number",
+                "operation": "exists",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1296,
+        80
+      ],
+      "id": "07088a97-9d59-4f0f-9526-f484519db1fe",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "jsCode": "return { json: {\n  Business_Name: $('Webhook').first().json.body.businessName,\n  EBITDA_Margin: $('Calculate metrics').first().json.EBITDA_Margin,\n  DSCR: $('Calculate metrics').first().json.DSCR,\n  Leverage: $('Calculate metrics').first().json.Leverage,\n  Lender_Names: \"None\"\n} };"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1584,
+        256
+      ],
+      "id": "4c009df0-97bd-4930-bacd-d71998528d6e",
+      "name": "No lenders",
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "sendTo": "lemueldingal@gmail.com",
+        "subject": "=Lender Matches — {{ $json.Business_Name }}",
+        "emailType": "text",
+        "message": "=Business: {{ $json.Business_Name || $json.businessName || '—' }}\nEBITDA Margin: {{\n  (() => {\n    const v = $json.EBITDA_Margin;\n    if (v == null || v === '') return '—';\n    const n = Number(String(v).replace(/[, ]+/g,''));\n    return Number.isFinite(n) ? n.toFixed(2) : '—';\n  })()\n}}\nDSCR: {{\n  (() => {\n    const v = $json.DSCR;\n    if (v == null || v === '') return '—';\n    const n = Number(String(v).replace(/[, ]+/g,''));\n    return Number.isFinite(n) ? n.toFixed(2) : '—';\n  })()\n}}\nLeverage: {{\n  (() => {\n    const v = $json.Leverage;\n    if (v == null || v === '') return '—';\n    const n = Number(String(v).replace(/[, ]+/g,''));\n    return Number.isFinite(n) ? n.toFixed(2) : '—';\n  })()\n}}\nMatching Lenders: {{ $json.Lender_Names || $json.lenderNames || 'None' }}\n",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        1920,
+        448
+      ],
+      "id": "1684cfba-5bf8-4a01-a5b1-ed6ba40c4065",
+      "name": "Send a message1",
+      "webhookId": "28f4b129-efa0-43e4-b344-03fd1de7f12a",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "IL6VUS4UkYcRLahu",
+          "name": "Gmail account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Calculate metrics",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get LENDERS data": {
+      "main": [
+        [
+          {
+            "node": "Filter",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Calculate metrics": {
+      "main": [
+        [
+          {
+            "node": "Get LENDERS data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filter": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Lists valid lenders": {
+      "main": [
+        [
+          {
+            "node": "Append row in sheet",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Send a message1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Lists valid lenders",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "No lenders",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "No lenders": {
+      "main": [
+        [
+          {
+            "node": "Append row in sheet",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Send a message1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send a message": {
+      "main": [
+        []
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "0eddcc7c-70aa-4cde-abdf-8c8e3388f23e",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "4820f0c854c54b39fd1ea0f1105eb45bc1990770c8c618d5fa6e41cb50129141"
+  },
+  "id": "E2SgWUBsGy1M1cIW",
+  "tags": []
+}
